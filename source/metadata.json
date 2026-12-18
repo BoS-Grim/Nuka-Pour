@@ -1,0 +1,144 @@
+{
+  "id": "nukapour",
+  "name": "Nuka Pour",
+  "author": "@BoS-Grim",
+  "version": "1.6.1",
+  "description": "Tend a wasteland bar. Spin the left wheel to pour each glass to the customer's line with just the foam they asked for, before they lose patience. Mind the super mutants.",
+  "icon": "storage/NUKAPOUR.png",
+  "previews": [],
+  "tags": "game",
+  "type": "app",
+  "readme": "README.md",
+  "storage": [
+    {
+      "name": "USER/nukapour.js",
+      "url": "storage/APP.ts"
+    },
+    {
+      "name": "USER/NUKA_POUR/GAME.min.js",
+      "url": "storage/GAME.ts"
+    },
+    {
+      "name": "USER/NUKA_POUR/MUSIC.wav",
+      "url": "storage/MUSIC.wav"
+    },
+    {
+      "name": "USER/NUKA_POUR/WAR.wav",
+      "url": "storage/WAR.wav"
+    },
+    {
+      "name": "USER/NUKA_POUR/GRAVE.BIN",
+      "url": "storage/GRAVE.bin"
+    },
+    {
+      "name": "USER/NUKA_POUR/BIRD.BIN",
+      "url": "storage/BIRD.bin"
+    },
+    {
+      "name": "USER/NUKA_POUR/ART.BIN",
+      "url": "storage/ART.bin"
+    },
+    {
+      "name": "USER/NUKA_POUR/FACES.BIN",
+      "url": "storage/FACES.bin"
+    }
+  ],
+  "storageOptional": [
+    {
+      "label": "Sound effect: glass set down",
+      "name": "USER/NUKA_POUR/GLASS.wav",
+      "sizeKB": 5,
+      "url": "optional/GLASS.wav"
+    },
+    {
+      "label": "Sound effect: bottle opened",
+      "name": "USER/NUKA_POUR/OPEN.wav",
+      "sizeKB": 6,
+      "url": "optional/OPEN.wav"
+    },
+    {
+      "label": "Sound effect: slow pour",
+      "name": "USER/NUKA_POUR/SLOW.wav",
+      "sizeKB": 22,
+      "url": "optional/SLOW.wav"
+    },
+    {
+      "label": "Sound effect: steady pour",
+      "name": "USER/NUKA_POUR/STEADY.wav",
+      "sizeKB": 17,
+      "url": "optional/STEADY.wav"
+    },
+    {
+      "label": "Sound effect: fast pour",
+      "name": "USER/NUKA_POUR/FAST.wav",
+      "sizeKB": 30,
+      "url": "optional/FAST.wav"
+    },
+    {
+      "label": "Sound effect: pour building foam",
+      "name": "USER/NUKA_POUR/FROTH.wav",
+      "sizeKB": 14,
+      "url": "optional/FROTH.wav"
+    },
+    {
+      "label": "Sound effect: end of a pour",
+      "name": "USER/NUKA_POUR/TAIL.wav",
+      "sizeKB": 7,
+      "url": "optional/TAIL.wav"
+    },
+    {
+      "label": "Sound effect: foam settling",
+      "name": "USER/NUKA_POUR/SETTLE.wav",
+      "sizeKB": 18,
+      "url": "optional/SETTLE.wav"
+    },
+    {
+      "label": "Sound effect: impatient knock",
+      "name": "USER/NUKA_POUR/KNOCK.wav",
+      "sizeKB": 5,
+      "url": "optional/KNOCK.wav"
+    },
+    {
+      "label": "Sound effect: spill",
+      "name": "USER/NUKA_POUR/SPILL.wav",
+      "sizeKB": 7,
+      "url": "optional/SPILL.wav"
+    },
+    {
+      "label": "Sound effect: glass slid over",
+      "name": "USER/NUKA_POUR/SERVE.wav",
+      "sizeKB": 11,
+      "url": "optional/SERVE.wav"
+    },
+    {
+      "label": "Sound effect: caps paid",
+      "name": "USER/NUKA_POUR/CAPS.wav",
+      "sizeKB": 17,
+      "url": "optional/CAPS.wav"
+    },
+    {
+      "label": "Sound effect: cash register (perfect pour)",
+      "name": "USER/NUKA_POUR/PERFECT.wav",
+      "sizeKB": 15,
+      "url": "optional/PERFECT.wav"
+    },
+    {
+      "label": "Sound effect: rejected",
+      "name": "USER/NUKA_POUR/REJECT.wav",
+      "sizeKB": 7,
+      "url": "optional/REJECT.wav"
+    },
+    {
+      "label": "Sound effect: end of a shift",
+      "name": "USER/NUKA_POUR/SHIFT.wav",
+      "sizeKB": 11,
+      "url": "optional/SHIFT.wav"
+    },
+    {
+      "label": "Sound effect: game over sting (also with the music)",
+      "name": "USER/NUKA_POUR/OVER.wav",
+      "sizeKB": 27,
+      "url": "optional/OVER.wav"
+    }
+  ]
+}
