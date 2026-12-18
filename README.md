@@ -45,21 +45,25 @@ caps on it, and a spoken last line.
 
 ## Sound
 
-The title menu's `SOUND` option picks `MUSIC`, `EFFECTS` or `OFF`. The Pip-Boy
-plays one sound at a time, so the music and the effects take turns rather than
-playing together.
+The title menu's `SOUND` option picks `MUSIC + EFFECTS`, `MUSIC`, `EFFECTS` or
+`OFF`.
 
-With `EFFECTS` you hear the glass set down and the bottle opened for each
-order, the pour (slow, steady, fast, or foaming up) and how it settles when
-you stop, a knock on the bar when a customer runs out of patience, the glass
-sliding over when you serve, then caps for a sale, the cash register for a
-perfect pour or a buzz for a rejection, a spill, and a sign-off at the end of
-each shift. When a run ends a closing sting plays, with `MUSIC` as well as
-with `EFFECTS`.
+With effects you hear the glass set down and the bottle opened for each order,
+the pour (slow, steady, fast, or foaming up) and how it settles when you stop,
+a knock on the bar when a customer runs out of patience, the glass sliding
+over when you serve, then caps for a sale, the cash register for a perfect
+pour or a buzz for a rejection, a spill, and a sign-off at the end of each
+shift. When a run ends a closing sting plays with every choice but `OFF`.
 
-The 16 sound effects (219 KB) are optional: see [Install](#install). Without
-them the `SOUND` option goes straight from `MUSIC` to `OFF` and the game is
-otherwise the same.
+With `MUSIC + EFFECTS` the effects play over the music. The Pip-Boy streams
+one sound at a time, so the game mixes each effect into the music itself, a
+quarter of a second ahead, from `MIXES.BIN`: the same effects cut into short
+pieces and turned down at their loudest moments so that music and effect
+together never clip. With `EFFECTS` they play on their own at full level.
+
+The sound effects are optional: see [Install](#install). Without them the
+`SOUND` option only offers `MUSIC` and `OFF`; without `MIXES.BIN` it skips
+`MUSIC + EFFECTS`. Either way the game is otherwise the same.
 
 ## Controls
 
@@ -74,7 +78,7 @@ otherwise the same.
 | While paused: either wheel   | Move between RESUME and EXIT TO APPS |
 | While paused: left press     | Choose                               |
 | Top-right torch button       | Cycle screen brightness              |
-| Title menu `SOUND`           | Music, sound effects or silence      |
+| Title menu `SOUND`           | Music and/or sound effects, or none  |
 | Title menu `EXIT`            | Return to INV > APPS                 |
 | Power button                 | Sleep (the game closes itself)       |
 
@@ -83,22 +87,24 @@ otherwise the same.
 Copy everything in [`sdcard/`](sdcard) to the same places on the Pip-Boy's SD
 card, keeping the folders:
 
-| File in this repository              | Goes to on the SD card       |
-| ------------------------------------ | ---------------------------- |
-| `sdcard/USER/nukapour.js`            | `USER/nukapour.js`           |
-| `sdcard/USER/NUKA_POUR/GAME.min.js`  | `USER/NUKA_POUR/GAME.min.js` |
-| `sdcard/USER/NUKA_POUR/ART.BIN`      | `USER/NUKA_POUR/ART.BIN`     |
-| `sdcard/USER/NUKA_POUR/FACES.BIN`    | `USER/NUKA_POUR/FACES.BIN`   |
-| `sdcard/USER/NUKA_POUR/GRAVE.BIN`    | `USER/NUKA_POUR/GRAVE.BIN`   |
-| `sdcard/USER/NUKA_POUR/BIRD.BIN`     | `USER/NUKA_POUR/BIRD.BIN`    |
-| `sdcard/USER/NUKA_POUR/MUSIC.wav`    | `USER/NUKA_POUR/MUSIC.wav`   |
-| `sdcard/USER/NUKA_POUR/WAR.wav`      | `USER/NUKA_POUR/WAR.wav`     |
-| `sdcard/APPINFO/nukapour.info`       | `APPINFO/nukapour.info`      |
+| File in this repository             | Goes to on the SD card       |
+| ----------------------------------- | ---------------------------- |
+| `sdcard/USER/nukapour.js`           | `USER/nukapour.js`           |
+| `sdcard/USER/NUKA_POUR/GAME.min.js` | `USER/NUKA_POUR/GAME.min.js` |
+| `sdcard/USER/NUKA_POUR/ART.BIN`     | `USER/NUKA_POUR/ART.BIN`     |
+| `sdcard/USER/NUKA_POUR/FACES.BIN`   | `USER/NUKA_POUR/FACES.BIN`   |
+| `sdcard/USER/NUKA_POUR/GRAVE.BIN`   | `USER/NUKA_POUR/GRAVE.BIN`   |
+| `sdcard/USER/NUKA_POUR/BIRD.BIN`    | `USER/NUKA_POUR/BIRD.BIN`    |
+| `sdcard/USER/NUKA_POUR/MUSIC.wav`   | `USER/NUKA_POUR/MUSIC.wav`   |
+| `sdcard/USER/NUKA_POUR/WAR.wav`     | `USER/NUKA_POUR/WAR.wav`     |
+| `sdcard/APPINFO/nukapour.info`      | `APPINFO/nukapour.info`      |
 
-**Sound effects (optional).** To add them, also copy the 16 files in
-[`optional-sounds/USER/NUKA_POUR/`](optional-sounds/USER/NUKA_POUR) into
-`USER/NUKA_POUR/` on the card, then choose `SOUND: EFFECTS` on the title
-screen.
+**Sound effects (optional, 617 KB).** To add them, also copy the 17 files
+in [`optional-sounds/USER/NUKA_POUR/`](optional-sounds/USER/NUKA_POUR) into
+`USER/NUKA_POUR/` on the card: the 16 effects (219 KB) and `MIXES.BIN`
+(398 KB, for `SOUND: MUSIC + EFFECTS`). The 16 effects alone give
+`SOUND: EFFECTS`. A first run with the files on the card starts on
+`MUSIC + EFFECTS`; an earlier choice is kept.
 
 You can copy the files with the card in a card reader, or over USB with the
 file manager on [pip-boy.com](https://www.pip-boy.com/3000-mk-v/file-manager).
@@ -106,7 +112,7 @@ The game then appears as **Nuka Pour** under INV > APPS.
 
 The game makes two files of its own: `USER/NUKA_POUR/BEST.TXT` (your best
 total) and `USER/NUKA_POUR/MUSIC.TXT` (the `SOUND` choice: 0 off, 1 music, 2
-effects). Delete `BEST.TXT` to reset the best. Copying a new version over an
+effects, 3 music and effects). Delete `BEST.TXT` to reset the best. Copying a new version over an
 old one keeps both. Nothing else on the Pip-Boy is changed, and nothing is
 written to its internal flash.
 
@@ -118,8 +124,11 @@ a time, so it needs far less memory while it starts.
 On a Pip-Boy 3000 Mk V with firmware 1.35:
 
 - The files on the device were checked against the ones in this repository.
-- Opened from INV > APPS with 26 apps installed: about 3,350 memory blocks
-  free at the title and about 2,900 while pouring, with no errors.
+- Opened from INV > APPS with 26 apps installed: 1.6.1 had about 3,350
+  memory blocks free at the title and about 2,900 while pouring; 1.7.0 with
+  `MUSIC + EFFECTS` on has about 2,370 free while it runs (the 4.6 KB read
+  buffer the mixer keeps for its pieces is most of the difference), with no
+  errors.
 - 1.6.0 and 1.6.1: orders played with `SOUND: EFFECTS`: the glass and bottle,
   every pour loop, the tail and the settling fizz, a spill, the knock for a
   customer running out of patience, serving with caps, the register and the
@@ -127,21 +136,32 @@ On a Pip-Boy 3000 Mk V with firmware 1.35:
   with `EFFECTS`. A run ended by a super mutant: the sting, the gravestone,
   then the spoken line. No errors, memory back after `EXIT`, and the saved
   best and `SOUND` choice untouched.
+- 1.7.0: a steady pour timed with each `SOUND` choice: about 19 frames a
+  second with `MUSIC` (14 in 1.6.1) and 16 with `MUSIC + EFFECTS`, the pour
+  moving at full speed in both. With `MUSIC + EFFECTS` every piece of the pour
+  loops reached the music in time and the music never ran out between them. A
+  screenshot of the new pour drawing.
 - The wheel turns in these tests were sent to the Pip-Boy over USB, not made
   by hand.
 
 In a simulator: about 287,000 checks over whole shifts and runs (every shift's
 changes, short glasses, fading lines, super mutants, strikes, pause, saving
-the best, exit, and closing by sleep, the power button or the mode dial), and
-57 checks of the sound sequence.
+the best, exit, and closing by sleep, the power button or the mode dial), 57
+checks of the sound sequence, and 120 checks of the `MUSIC + EFFECTS` mixer:
+every piece lands within 16 samples of where it belongs, late pieces are
+skipped rather than played late, the music is never pushed back, and every
+effect plays, loops and fades as it should through whole shifts. The new pour
+drawing was compared with the old one frame by frame over 480 frames: the
+same pixels.
 
 Not tested: firmware other than 1.35.
 
 ## Patch notes
 
-Current version: **1.6.1**. A closing sting plays when a run ends. Since 1.6.0
-there are optional sound effects for the whole bar (`SOUND: EFFECTS`). Every
-version's changes are in [PATCH_NOTES.md](PATCH_NOTES.md).
+Current version: **1.7.0**. `SOUND: MUSIC + EFFECTS` plays the effects over
+the music, and the pour screen draws faster (about 19 frames a second with
+music, 14 before). Every version's changes are in
+[PATCH_NOTES.md](PATCH_NOTES.md).
 
 ## Source
 
@@ -150,7 +170,8 @@ repository,
 [CodyTolene/pip-boy-3000-mk-v-apps](https://github.com/CodyTolene/pip-boy-3000-mk-v-apps).
 `sdcard/USER/nukapour.js` and `sdcard/USER/NUKA_POUR/GAME.min.js` are the
 files that repository's build makes from it; the sound effects are in
-`source/optional` (listed as optional files).
+`source/optional` (listed as optional files). [`tools/`](tools) has the
+script that builds `MIXES.BIN` from the effects.
 
 ## Credits
 

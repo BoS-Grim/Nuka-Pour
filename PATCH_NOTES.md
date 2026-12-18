@@ -4,6 +4,24 @@ Newest first. To update, copy the files in [`sdcard/`](sdcard) (and, if you
 use them, [`optional-sounds/`](optional-sounds)) over the old ones on the
 Pip-Boy's SD card. Your saved best and `SOUND` choice are kept.
 
+## 1.7.0
+
+- `SOUND: MUSIC + EFFECTS`. The effects now play over the music instead of
+  taking turns with it. The title's `SOUND` option goes MUSIC + EFFECTS,
+  MUSIC, EFFECTS, OFF; your old choice carries over, and a first run starts
+  on MUSIC + EFFECTS when the effect files are on the card. It needs one more
+  optional file, `MIXES.BIN` (398 KB): the same effects cut into short pieces,
+  turned down at their loudest moments so that music and effect together
+  never clip. The game mixes each piece into the music just before it is due,
+  so an effect never stops or delays the music. An effect that is cut short
+  (stopping a pour) fades out over about a quarter of a second. The wheel
+  clicks are left out with MUSIC + EFFECTS (they would clip over the music).
+- Faster pour screen: the foam's notches and dimples and the customer's
+  dashed line are drawn from small pictures made once, instead of dozens of
+  small rectangles every frame. The screen looks exactly the same. A pour
+  step draws in 28 ms instead of 50, and the game runs at about 19 frames a
+  second with MUSIC (14 before) and 16 with MUSIC + EFFECTS.
+
 ## 1.6.1
 
 - A closing sting when a run ends: after the third strike's buzz as the GAME
