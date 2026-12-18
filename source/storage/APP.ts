@@ -71,6 +71,16 @@ if (global.NPG) {
       setTimeout('showMainMenu();submenuApps()', 3000);
       return;
     }
+    // Pretokenise while loading: every function made from the game's text is
+    // stored with keywords as single bytes and without spaces (measured on
+    // the device: 61 more blocks free at the title). The flag is global, so a
+    // timer queued now puts it back as it was right after this load, even if
+    // the load stops with an error.
+    setTimeout(
+      'E.setFlags({pretokenise:' + (E.getFlags().pretokenise ? 1 : 0) + '})',
+      0,
+    );
+    E.setFlags({ pretokenise: 1 });
     global.NPL.n = global.NPL.s.size - 16;
     global.NPL.s = undefined;
     global.NPL.f.skip(12);
