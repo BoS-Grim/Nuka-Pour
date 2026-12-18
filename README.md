@@ -141,6 +141,9 @@ On a Pip-Boy 3000 Mk V with firmware 2.04 (Espruino 2v29.402):
   moving at full speed in both. With `MUSIC + EFFECTS` every piece of the pour
   loops reached the music in time and the music never ran out between them. A
   screenshot of the new pour drawing.
+- 1.7.1: the new `GAME.min.js` and `WAR.wav` were checked on the device
+  against this repository. The gravestone ending with the new line and its
+  timing was tested in the simulator, not played through on the device.
 - The wheel turns in these tests were sent to the Pip-Boy over USB, not made
   by hand.
 
@@ -158,9 +161,9 @@ Not tested: firmware other than 2.04.
 
 ## Patch notes
 
-Current version: **1.7.0**. `SOUND: MUSIC + EFFECTS` plays the effects over
-the music, and the pour screen draws faster (about 19 frames a second with
-music, 14 before). Every version's changes are in
+Current version: **1.7.1**: a new spoken last line, "War. War never
+changes.", with the second line of text timed to it. Every version's changes
+are in
 [PATCH_NOTES.md](PATCH_NOTES.md).
 
 ## Source
@@ -177,8 +180,8 @@ script that builds `MIXES.BIN` from the effects.
 
 - Background music (`MUSIC.wav`): from [Pixabay](https://pixabay.com), used
   under the Pixabay Content License.
-- The spoken last line (`WAR.wav`): made with
-  [ElevenLabs](https://elevenlabs.io).
+- The spoken last line (`WAR.wav`): made by BoS-Grim with
+  [ElevenLabs](https://elevenlabs.io) (new in 1.7.1).
 - Sound effects: the bottle caps and the cash register were recorded by
   BoS-Grim, who also made the closing sting with ElevenLabs; the other effects
   were made with ElevenLabs (elevenlabs.io) and arranged by Astra.

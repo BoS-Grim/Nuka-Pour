@@ -4,6 +4,17 @@ Newest first. To update, copy the files in [`sdcard/`](sdcard) (and, if you
 use them, [`optional-sounds/`](optional-sounds)) over the old ones on the
 Pip-Boy's SD card. Your saved best and `SOUND` choice are kept.
 
+## 1.7.1
+
+- A new spoken last line (`WAR.wav`) for the super mutant's gravestone scene:
+  "War. War never changes.", made by BoS-Grim with ElevenLabs. It is about 3
+  seconds long and as loud as the old one.
+- The second line of text, `WAR NEVER CHANGES`, now comes up 1.45 seconds
+  after the voice starts (0.95 before), as the voice reaches it. A press
+  still does nothing until it is up.
+- Only `USER/NUKA_POUR/GAME.min.js`, `USER/NUKA_POUR/WAR.wav` and
+  `APPINFO/nukapour.info` changed.
+
 ## 1.7.0
 
 - `SOUND: MUSIC + EFFECTS`. The effects now play over the music instead of
