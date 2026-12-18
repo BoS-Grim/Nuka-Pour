@@ -30,7 +30,8 @@
   const BEST_FILE = 'USER/NUKA_POUR/BEST.TXT';
   // Background music: 16 kHz mono IMA ADPCM WAV, streamed from the SD card
   // (never loaded into memory). MUSIC.TXT keeps the SOUND choice: 0 off,
-  // 1 music, 2 effects (until 1.5.2 it was 1 music on, 0 music off).
+  // 1 music, 2 effects, 3 music and effects (until 1.5.2 it was 1 music on,
+  // 0 music off).
   const MUSIC = 'USER/NUKA_POUR/MUSIC.wav';
   const MUSIC_FILE = 'USER/NUKA_POUR/MUSIC.TXT';
   // Sound effects (1.6.0, Astra's set 06), 16 kHz mono WAVs streamed from
@@ -65,6 +66,42 @@
   ];
   // The spoken closing line, played after a super mutant ends the run.
   const WAR = 'USER/NUKA_POUR/WAR.wav';
+  // SOUND: MUSIC + EFFECTS (1.7.0). The music streams as with MUSIC and the
+  // effects are mixed into it (Pip.audioStartVar with overlap), which adds a
+  // sound to the music already waiting to play, from the next step the
+  // sound chip takes (it takes 1024 samples at a time, a step of 62.7 ms).
+  // MIXES.BIN holds each effect (not OVER) cut into pieces of 4608 samples,
+  // one every 4096, crossfading over the 512 where they overlap, as IMA
+  // ADPCM in blocks of 20 bytes (33 samples), which the firmware decodes
+  // itself. A game tick can take 80 ms or more, so no tick can be sure to
+  // land in a given step: instead a piece goes in up to 0.18 s before it is
+  // due, after as many silent blocks as put it where it belongs (to within
+  // 16 samples). Each piece is stored behind 91 silent blocks, so silence
+  // and piece are one read from the card, with no copying. The steps taken
+  // since the effect began come from the clock and DMA_N, the chip's count
+  // through the step playing. A one-shot's first piece starts at once and
+  // its last has no fade-out; the pour loops go round and round, and every
+  // other piece ends in a fade-out, so an effect that is cut short fades
+  // away by itself. Its peaks are turned down so that music and effect
+  // added together stay below full scale. The file starts with 64 bytes:
+  // per effect its first piece and number of pieces (16-bit numbers).
+  const MIXES = 'USER/NUKA_POUR/MIXES.BIN';
+  // The sound chip's DMA (stream 4 of DMA1): its control register (bit 0 is
+  // on while sound plays) and its count of what is left of the step playing
+  // (2048 at the start of a step down to 0).
+  const DMA_C = 0x40026070;
+  const DMA_N = 0x40026074;
+  // The mixer below writes its numbers out and is kept short: Espruino
+  // reads a function's text every time it runs it, and looks a name up by
+  // searching the scope it is in (this game's is large). A step of the
+  // sound chip is 0.0627 s (1024 samples at the 16331 Hz it really runs at
+  // for 16 kHz; 0.0000306 s per count of DMA_N); a piece is 140 blocks of
+  // 20 bytes (33 samples) behind 91 silent ones (3003 samples), 4620 bytes
+  // in all; pieces are 4096 samples apart; the ring holds at least 13568.
+  // Every piece is read whole (4620 bytes) and the silence not wanted is
+  // skipped. The firmware mixes only data that lies in one piece of memory,
+  // so the last piece read is kept (mxs.r) and let go just before the next
+  // read, which then finds that room free.
 
   // The pictures (see "pictures" below): icons, glasses and bottle poses in
   // one file, the customers' faces in another. Neither is ever loaded whole.
@@ -191,8 +228,11 @@
     msg = '',
     msg2 = '',
     lastKnob = 0,
-    // SOUND: 0 off, 1 music, 2 effects; sfxOk when the effects are on the
-    // card. The effect playing is sCur (-1 none) until sEnd (the clock time
+    // SOUND: 0 off, 1 music, 2 effects, 3 music and effects; sfxOk when the
+    // effects are on the card, MX the MIXES.BIN table (first piece and number
+    // of pieces per effect) when it is too. With MUSIC + EFFECTS the mixer
+    // keeps its state in mxs (see NukaPourMix).
+    // The effect playing is sCur (-1 none) until sEnd (the clock time
     // it ends; a pour loop never ends), sLoop the pour loop that should be
     // playing (-1 none) and sBand the pour speed it was chosen for (0 stopped
     // to 3 fast) since sBandAt. sQ holds effects waiting their turn: pairs
@@ -200,6 +240,8 @@
     // on the bar was used for this customer.
     sound = 1,
     sfxOk = false,
+    MX: Uint16Array | undefined,
+    mxs: NukaPourMix = { v: -1, i: 0, d: 0, b: 0, w: 0 },
     sCur = -1,
     sEnd = 0,
     sLoop = -1,
@@ -216,12 +258,71 @@
 
   // Reused point buffer for polygons (no allocation while drawing).
   let P: Int16Array | undefined = new Int16Array(8);
+  // Small 1-bit pictures for the pour (1.7.0): the foam's notches (TN) and
+  // dimples (TD their top rows, TE their bottom rows) for a foam top tw
+  // pixels either side of the middle, and
+  // the customer's dashed line (TL) for a line dw either side. One picture
+  // draws in about a sixth of the time of the rectangles it replaces.
+  let TN: GraphicsImageObject | undefined,
+    TD: GraphicsImageObject | undefined,
+    TE: GraphicsImageObject | undefined,
+    TL: GraphicsImageObject | undefined,
+    tw = -1,
+    dw = -1;
+
+  // A 1-bit picture of what d draws on a w x h Graphics (unset bits are
+  // left as they are when it is drawn).
+  function pic1(
+    w: number,
+    h: number,
+    d: (g: Graphics) => void,
+  ): GraphicsImageObject {
+    const g = Graphics.createArrayBuffer(w, h, 1, { msb: true });
+    d(g);
+    const im = g.asImage('object') as GraphicsImageObject;
+    im.transparent = 0;
+    return im;
+  }
+
+  // The foam's pictures for a top w pixels either side of the middle: seven
+  // notches along it, eight dimples below (PIT gives where).
+  function foamPics(w: number): void {
+    tw = w;
+    TN = pic1(2 * w + 1, 2, (g) => {
+      for (let i = 1; i < 8; i++) {
+        const x = Math.round((i * (2 * w + 1)) / 8);
+        g.fillRect(x, 0, x + 1, 1);
+      }
+    });
+    for (let r = 0; r < 2; r++) {
+      const im = pic1(2 * w + 2, 32, (g) => {
+        for (let i = 0; i < 16; i += 2) {
+          const x = w + Math.round((PIT[i] * w) / 46);
+          g.fillRect(x, PIT[i + 1] + r, x + 1, PIT[i + 1] + r);
+        }
+      });
+      if (r) TE = im;
+      else TD = im;
+    }
+  }
 
   // ------------------------------------------------------------ effects
   // Start effect n now (the pour loops repeat until stopped).
   function sPlay(n: number): void {
-    if (sound !== 2) return;
+    if (sound < 2) return;
     sCur = n;
+    if (sound === 3) {
+      // Mixed into the music, from now.
+      sHalt();
+      sEnd = n > 1 && n < 6 ? Infinity : getTime() + SL[n] / 100 + 0.05;
+      if (MX && MX[n * 2 + 1]) {
+        mxs.v = n;
+        mxs.x = MX;
+        mxs.i = mxs.d = mxs.b = mxs.w = 0;
+        mixOne(mxs);
+      }
+      return;
+    }
     try {
       Pip.audioStart(DIR + '/' + SN[n] + '.wav', { repeat: n > 1 && n < 6 });
       // (getTime() is the date in seconds, about 1.8e9: a loop's end is
@@ -235,16 +336,84 @@
 
   // Queue effect n to follow what is playing, gap ms after it ends.
   function sAdd(n: number, gap: number): void {
-    if (sound === 2) sQ.push(n, gap);
+    if (sound >= 2) sQ.push(n, gap);
   }
 
   // Silence, and forget anything waiting.
   function sStop(): void {
-    if (sound === 2 && sCur >= 0) Pip.audioStop();
+    sHalt();
     sCur = -1;
     sEnd = 0;
     sLoop = -1;
     sQ = [];
+  }
+
+  // Stop the effect playing: with EFFECTS the audio; with MUSIC + EFFECTS
+  // the music plays on, and the pieces already mixed in play out and fade.
+  function sHalt(): void {
+    if (sound === 2 && sCur >= 0) Pip.audioStop();
+    mxs.v = -1;
+  }
+
+  // MUSIC + EFFECTS, on every tick: put the effect's next piece in once it
+  // is due within 0.18 s, silence in front. Until then a tick only looks at
+  // the clock.
+  function mixTick(): void {
+    const m = mxs;
+    if (m.v >= 0 && getTime() >= m.w) mixOne(m);
+  }
+
+  // Put effect m.v's next piece in if it is due (see MIXES above).
+  function mixOne(m: NukaPourMix): void {
+    const pk = peek32;
+    const x = m.x;
+    if (!x || !(pk(0x40026070) & 1)) return;
+    // When the chip's step began, from its count through the step.
+    const n0 = pk(0x40026074);
+    const b = getTime() - (2048 - n0) * 0.0000306;
+    const e = m.v;
+    const n = x[e * 2 + 1];
+    const once = e < 2 || e > 5;
+    // How far ahead of the chip the piece belongs, in samples (counted from
+    // the last piece). A piece already late is left out.
+    let d = m.b ? m.d - (((b - m.b) / 0.0627 + 0.5) | 0) * 1024 : 0;
+    m.b = b;
+    while (d < 0) {
+      m.i++;
+      d += 4096;
+    }
+    m.d = d;
+    if (once && m.i >= n) {
+      m.v = -1;
+      return;
+    }
+    if (d > 3003) {
+      m.w = b + (d - 3003) / 16331 - 0.02;
+      return;
+    }
+    // Silent blocks in front, and only into music that is queued (a part
+    // past it would be played after the music instead of over it).
+    let k = (d / 33 + 0.5) | 0;
+    const P = Pip;
+    if ((k + 140) * 33 > 13568 - P.audioGetFree()) return;
+    const EE = E;
+    const f = m.f || (m.f = EE.openFile(MIXES, 'r'));
+    m.r = undefined;
+    f.seek(64 + (x[e * 2] + (m.i++ % n)) * 4620);
+    const c = f.read(4620);
+    m.d = d + 4096;
+    m.w = b + (d + 1093) / 16331 - 0.02;
+    if (once && m.i >= n) m.v = -1;
+    // The chip took a step while it was read: 31 silent blocks less.
+    if (pk(0x40026074) > n0) k -= 31;
+    if (k >= 0 && c && EE.getAddressOf(c, true)) {
+      m.r = c;
+      P.audioStartVar(new Uint8Array(EE.toArrayBuffer(c), (91 - k) * 20), {
+        overlap: true,
+        encoding: 'adpcm',
+        blockAlign: 20,
+      });
+    }
   }
 
   // A payout, a spill or a rejection is playing: nothing cuts it off but
@@ -256,7 +425,7 @@
   // On every tick: start what waits in the queue once the channel is free,
   // and keep the pour loop in step with the pour.
   function sTick(t: number): void {
-    if (sound !== 2) return;
+    if (sound < 2) return;
     const pouring = screen === PLAY && !paused;
     // The speed band, as the bottle shows it: 0 stopped, 1 slow, 2 steady,
     // 3 fast. It goes up at once and down only after 0.4 s in the lower
@@ -279,7 +448,7 @@
     if (sBand === 3 && foam * 100 > line * (sLoop === 5 ? 23 : 35)) L = 5;
     if (!pouring && sLoop >= 0) {
       // Paused or left the bar: just stop.
-      Pip.audioStop();
+      sHalt();
       sCur = sLoop = -1;
       sEnd = 0;
     } else if (L !== sLoop && !sBusy(t)) {
@@ -291,7 +460,7 @@
       } else {
         // The flow stops: a short tail for a thin head, the long settle for
         // a thick one.
-        Pip.audioStop();
+        sHalt();
         sPlay(foam > 15 ? 7 : 6);
       }
       sLoop = L;
@@ -301,6 +470,7 @@
       sQ = sQ.slice(2);
       sPlay(n);
     }
+    if (sound === 3) mixTick();
   }
 
   // The run is over: the closing sting, with effects or music (not with
@@ -312,8 +482,11 @@
         sStop();
         sPlay(15);
       } else sAdd(15, 70);
-    } else if (sound === 1) {
-      // The music stops for it and comes back by itself afterwards.
+    } else if (sound) {
+      // The music stops for it and comes back by itself afterwards. It
+      // follows the music already queued (about a second), so with MUSIC +
+      // EFFECTS the rejection mixed into that is heard first.
+      if (now) sHalt();
       try {
         Pip.audioStart(DIR + '/OVER.wav');
       } catch (e) {
@@ -322,14 +495,20 @@
     }
   }
 
-  // Start or stop the music loop. Effects and music never play together
-  // (the Pip-Boy plays one audio stream at a time).
+  // Start or stop the music loop. With MUSIC + EFFECTS the effects are
+  // mixed into it; with EFFECTS they play on their own (the Pip-Boy plays
+  // one audio stream at a time).
   function music(): void {
+    sHalt();
     Pip.audioStop();
     sCur = sLoop = -1;
     sEnd = 0;
     sQ = [];
-    if (sound !== 1) return;
+    if (mxs.f) mxs.f.close();
+    mxs.f = undefined;
+    // The room for the pieces, taken now while memory is in one piece.
+    mxs.r = sound === 3 ? new Uint8Array(4620) : undefined;
+    if (sound !== 1 && sound !== 3) return;
     try {
       Pip.audioStart(MUSIC, { repeat: true });
     } catch (e) {
@@ -346,19 +525,38 @@
   }
 
   function loadBest(): void {
+    let m = '';
     try {
-      const m = require('fs').readFileSync(MUSIC_FILE);
-      sound = m === '0' ? 0 : m === '2' ? 2 : 1;
+      m = require('fs').readFileSync(MUSIC_FILE) || '';
     } catch (e) {
-      sound = 1; // First run: music.
+      m = ''; // First run.
     }
-    // The effects are optional: without them on the card SOUND skips EFFECTS.
+    // The effects are optional: without them on the card SOUND skips EFFECTS
+    // and MUSIC + EFFECTS, and without MIXES.BIN, MUSIC + EFFECTS.
     try {
       sfxOk = !!require('fs').statSync(DIR + '/GLASS.wav');
     } catch (e) {
       sfxOk = false;
     }
+    MX = undefined;
+    if (sfxOk) {
+      try {
+        const f = E.openFile(MIXES, 'r');
+        const h = f.read(64);
+        f.close();
+        if (typeof h === 'string' && h.length === 64) {
+          MX = new Uint16Array(32);
+          for (let i = 0; i < 32; i++)
+            MX[i] = h.charCodeAt(i * 2) + h.charCodeAt(i * 2 + 1) * 256;
+        }
+      } catch (e) {
+        MX = undefined;
+      }
+    }
+    // First run: music and effects when they are on the card, else music.
+    sound = m === '0' ? 0 : m === '2' ? 2 : m === '3' ? 3 : m ? 1 : MX ? 3 : 1;
     if (sound === 2 && !sfxOk) sound = 1;
+    if (sound === 3 && !MX) sound = 1;
     try {
       const s = require('fs').readFileSync(BEST_FILE);
       best = s ? parseInt(s, 10) || 0 : 0;
@@ -740,22 +938,18 @@
       G.setColor(3);
       band(f0, s0 - 1);
       const fw = Math.round(half(f0));
-      // A bubbly top: notches along the surface, dimples below it.
-      if (h > 3) {
-        G.setColor(0);
-        for (let i = 1; i < 8; i++) {
-          const x = GX - fw + Math.round((i * (2 * fw + 1)) / 8);
-          G.fillRect(x, f0, x + 1, f0 + 1);
-        }
-      }
-      G.setColor(2);
-      for (let i = 0; i < 16; i += 2) {
-        const y = f0 + PIT[i + 1];
-        if (y + 2 < s0) {
-          const x = GX + Math.round((PIT[i] * fw) / 46);
-          G.fillRect(x, y, x + 1, y + 1);
-        }
-      }
+      // A bubbly top: notches along the surface, and dimples below it, each
+      // whole and clear of the drink (its top row by row s0 - 3, its bottom
+      // row by s0 - 2), from the pictures for this width.
+      if (fw !== tw) foamPics(fw);
+      if (h > 3 && TN) G.setColor(0).drawImage(TN, GX - fw, f0);
+      if (TD && TE && s0 - f0 > 9)
+        G.setColor(2)
+          .setClipRect(0, 0, 399, s0 - 3)
+          .drawImage(TD, GX - fw, f0)
+          .setClipRect(0, 0, 399, s0 - 2)
+          .drawImage(TE, GX - fw, f0)
+          .setClipRect(0, 0, 399, 299);
     }
     // Three bubbles rising through the drink.
     for (let i = 0; i < 3; i++) {
@@ -768,11 +962,21 @@
         G.setColor(2).fillRect(x - 1, y - 1, x, y);
       }
     }
-    // The line's dashes, dark where they cross the foam.
-    if (hide) return;
-    G.setColor(h > 0 && ly >= f0 && ly < s0 ? 0 : 3);
-    for (let x = GX - lw + 1; x < GX + lw - 4; x += 9)
-      G.fillRect(x, ly, x + 4, ly + 1);
+    // The line's dashes, dark where they cross the foam: 5 pixels every 9,
+    // from a picture made for this line's width.
+    if (hide || lw < 4) return;
+    if (lw !== dw) {
+      dw = lw;
+      TL = pic1(2 * lw - 1, 2, (g) => {
+        for (let x = 0; x < 2 * lw - 5; x += 9) g.fillRect(x, 0, x + 4, 1);
+      });
+    }
+    if (TL)
+      G.setColor(h > 0 && ly >= f0 && ly < s0 ? 0 : 3).drawImage(
+        TL,
+        GX - lw + 1,
+        ly,
+      );
   }
 
   function drawPlay(): void {
@@ -821,8 +1025,9 @@
     for (let i = 0; i < 3; i++) {
       const y = 128 + i * 32;
       if (i === menu) {
-        G.setColor(1).fillRect(100, y - 14, 300, y + 14);
-        G.setColor(3).drawRect(100, y - 14, 300, y + 14);
+        // Wide enough for SOUND: MUSIC + EFFECTS.
+        G.setColor(1).fillRect(52, y - 14, 348, y + 14);
+        G.setColor(3).drawRect(52, y - 14, 348, y + 14);
       }
       G.setColor(3).drawString(
         i === 0
@@ -832,7 +1037,9 @@
               ? 'SOUND: MUSIC'
               : sound === 2
                 ? 'SOUND: EFFECTS'
-                : 'SOUND: OFF'
+                : sound === 3
+                  ? 'SOUND: MUSIC + EFFECTS'
+                  : 'SOUND: OFF'
             : 'EXIT',
         200,
         y,
@@ -1190,6 +1397,11 @@
     resultTimeout = undefined;
     if (exitTimeout) clearTimeout(exitTimeout);
     exitTimeout = undefined;
+    mxs.v = -1;
+    if (mxs.f) mxs.f.close();
+    mxs.f = undefined;
+    mxs.x = mxs.r = undefined;
+    MX = undefined;
     Pip.removeListener('knob1', onKnob1);
     Pip.removeListener('knob2', onKnob2);
     Pip.removeListener('torch', onTorch);
@@ -1197,6 +1409,8 @@
     if (G) Pip.audioStop();
     G = undefined;
     P = undefined;
+    TN = TD = TE = TL = undefined;
+    tw = dw = -1;
     NAMES = undefined;
     gvL = undefined;
     capI = wheelI = glassI = undefined;
@@ -1333,8 +1547,20 @@
       } else if (menu === 2) {
         if (!exitTimeout) exitTimeout = setTimeout(exit, 10);
       } else if (menu === 1) {
-        // MUSIC, then EFFECTS (when they are on the card), then OFF.
-        sound = sound === 1 ? (sfxOk ? 2 : 0) : sound === 2 ? 0 : 1;
+        // MUSIC + EFFECTS, MUSIC, EFFECTS, OFF and round again, leaving
+        // out what is not on the card.
+        sound =
+          sound === 3
+            ? 1
+            : sound === 1
+              ? sfxOk
+                ? 2
+                : 0
+              : sound === 2
+                ? 0
+                : MX
+                  ? 3
+                  : 1;
         try {
           require('fs').writeFileSync(MUSIC_FILE, '' + sound);
         } catch (e) {
@@ -1393,7 +1619,11 @@
     else if (G) {
       // If anything stopped the loop, start it again (checked every 2 s)
       sTick(getTime());
-      if (sound === 1 && screen !== DEAD && ++musicCheck >= 40) {
+      if (
+        (sound === 1 || sound === 3) &&
+        screen !== DEAD &&
+        ++musicCheck >= 40
+      ) {
         musicCheck = 0;
         if (!Pip.streamPlaying()) music();
       }
