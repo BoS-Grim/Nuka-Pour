@@ -121,7 +121,7 @@ a time, so it needs far less memory while it starts.
 
 ## Tested
 
-On a Pip-Boy 3000 Mk V with firmware 1.35:
+On a Pip-Boy 3000 Mk V with firmware 2.04 (Espruino 2v29.402):
 
 - The files on the device were checked against the ones in this repository.
 - Opened from INV > APPS with 26 apps installed: 1.6.1 had about 3,350
@@ -154,7 +154,7 @@ effect plays, loops and fades as it should through whole shifts. The new pour
 drawing was compared with the old one frame by frame over 480 frames: the
 same pixels.
 
-Not tested: firmware other than 1.35.
+Not tested: firmware other than 2.04.
 
 ## Patch notes
 
