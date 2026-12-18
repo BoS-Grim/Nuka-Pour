@@ -37,22 +37,26 @@ with your glasses and caps on it, and a spoken last line.
 
 ### Sound
 
-The title menu's `SOUND` option picks `MUSIC`, `EFFECTS` or `OFF`. The Pip-Boy
-plays one sound at a time, so the music and the effects take turns rather than
-playing together. With `EFFECTS` you hear the glass set down and the bottle
-opened for each order, the pour (slow, steady, fast, or foaming up) and how it
-settles when you stop, a knock on the bar when a customer runs out of patience,
-the glass sliding over when you serve, then caps for a sale, the cash register
-for a perfect pour or a buzz for a rejection, a spill, and a sign-off at the end
-of each shift. When a run ends (three strikes, or a super mutant) a closing
-sting plays, with `MUSIC` as well as with `EFFECTS`.
+The title menu's `SOUND` option picks `MUSIC + EFFECTS`, `MUSIC`, `EFFECTS` or
+`OFF`. With effects you hear the glass set down and the bottle opened for each
+order, the pour (slow, steady, fast, or foaming up) and how it settles when you
+stop, a knock on the bar when a customer runs out of patience, the glass sliding
+over when you serve, then caps for a sale, the cash register for a perfect pour
+or a buzz for a rejection, a spill, and a sign-off at the end of each shift.
+When a run ends (three strikes, or a super mutant) a closing sting plays with
+every choice but `OFF`.
 
-The 16 sound effects (219 KB) are optional files. Without them on the card the
-`SOUND` option goes straight from `MUSIC` to `OFF` and the game is unchanged.
-The bottle caps and the cash register were recorded by BoS-Grim, who also made
-the closing sting with ElevenLabs; the other effects were made with ElevenLabs
-(elevenlabs.io) and arranged by Astra. The background music is from Pixabay
-(Pixabay Content License) and the spoken last line was made with ElevenLabs.
+With `MUSIC + EFFECTS` the effects play over the music. The Pip-Boy streams one
+sound at a time, so the game mixes the effects into the music itself, a quarter
+of a second at a time, from `MIXES.BIN`: the same effects cut into pieces and
+turned down at their loudest moments so the two together never clip. With
+`EFFECTS` they play on their own, at full level, and the wheel clicks too.
+
+The sound effects (16 files, 219 KB, plus `MIXES.BIN`, 398 KB) are optional.
+Without them on the card `SOUND` only offers `MUSIC` and `OFF`, and without
+`MIXES.BIN` it skips `MUSIC + EFFECTS`. The bottle caps and the cash register
+were recorded by BoS-Grim, who also made the closing sting with ElevenLabs; the
+other effects were made with ElevenLabs (elevenlabs.io) and arranged by Astra.
 
 ### Controls
 
@@ -67,7 +71,7 @@ the closing sting with ElevenLabs; the other effects were made with ElevenLabs
 | While paused: either wheel   | Move between RESUME and EXIT TO APPS |
 | While paused: left press     | Choose                               |
 | Top-right torch button       | Cycle screen brightness              |
-| Title menu `SOUND`           | Music, sound effects or silence      |
+| Title menu `SOUND`           | Music and/or sound effects, or none  |
 | Title menu `EXIT`            | Return to INV > APPS                 |
 | Power button                 | Sleep (the app closes itself)        |
 
@@ -91,6 +95,7 @@ Optional sound effects, streamed from the SD card:
 - `USER/NUKA_POUR/KNOCK.wav`, `SPILL.wav`, `SERVE.wav` (at the bar)
 - `USER/NUKA_POUR/CAPS.wav`, `PERFECT.wav`, `REJECT.wav`, `SHIFT.wav` (results)
 - `USER/NUKA_POUR/OVER.wav` (the closing sting)
+- `USER/NUKA_POUR/MIXES.BIN` (all the effects in pieces, for `MUSIC + EFFECTS`)
 
 ### License
 

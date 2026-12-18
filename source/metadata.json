@@ -2,7 +2,7 @@
   "id": "nukapour",
   "name": "Nuka Pour",
   "author": "@BoS-Grim",
-  "version": "1.6.1",
+  "version": "1.7.0",
   "description": "Tend a wasteland bar. Spin the left wheel to pour each glass to the customer's line with just the foam they asked for, before they lose patience. Mind the super mutants.",
   "icon": "storage/NUKAPOUR.png",
   "previews": [],
@@ -139,6 +139,12 @@
       "name": "USER/NUKA_POUR/OVER.wav",
       "sizeKB": 27,
       "url": "optional/OVER.wav"
+    },
+    {
+      "label": "Sound effects for SOUND: MUSIC + EFFECTS (mixed into the music)",
+      "name": "USER/NUKA_POUR/MIXES.BIN",
+      "sizeKB": 398,
+      "url": "optional/MIXES.bin"
     }
   ]
 }
