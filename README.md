@@ -119,6 +119,24 @@ written to its internal flash.
 `USER/nukapour.js` is a small launcher that loads the game a few functions at
 a time, so it needs far less memory while it starts.
 
+## Memory and other apps
+
+Everything loaded on the Pip-Boy shares one pool of memory: about 4,000 to
+4,500 blocks are free at INV > APPS (fewer with many apps installed). Nuka
+Pour needs about 2,000 of them while it runs with `MUSIC + EFFECTS`.
+
+Some apps keep running in the background after you exit them, and keep their
+memory until the Pip-Boy is switched fully off: for example the light effects
+of HAMCo LED (about 1,300 blocks) and the hum of CRT Theme Editor (about 800).
+With both of those loaded, about 1,600 blocks were left at the apps list, less
+than Nuka Pour needs, and in that test the Pip-Boy's own menu stopped working:
+the top and bottom bars went missing and turning the dial did nothing.
+
+If Nuka Pour will not start, stops with an error, or the menus act up, switch
+the Pip-Boy fully off (the power-off animation plays) and on again. Sleep
+keeps everything in memory, so it does not help. Then open only the
+background apps you want.
+
 ## Tested
 
 On a Pip-Boy 3000 Mk V with firmware 2.04 (Espruino 2v29.402):
