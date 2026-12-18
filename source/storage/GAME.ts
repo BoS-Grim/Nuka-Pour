@@ -1658,7 +1658,7 @@
         }
       } else {
         if (screen === DEAD && gv === 1) gvStep((getTime() - gvAt) * 1000);
-        else if (screen === DEAD && last === 1 && getTime() - lastAt > 0.95) {
+        else if (screen === DEAD && last === 1 && getTime() - lastAt > 1.45) {
           // The voice reaches "war never changes" 0.93 s in. From here a
           // press goes back to the title, after a short hold.
           last = 2;
