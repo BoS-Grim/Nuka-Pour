@@ -162,6 +162,11 @@ On a Pip-Boy 3000 Mk V with firmware 2.04 (Espruino 2v29.402):
 - 1.7.1: the new `GAME.min.js` and `WAR.wav` were checked on the device
   against this repository. The gravestone ending with the new line and its
   timing was tested in the simulator, not played through on the device.
+- 1.7.2: the new launcher, opened from the console like the apps list opens
+  it, the Pip-Boy freshly switched on: the title came up with no errors, with
+  30 to 60 more blocks free than 1.7.1 (2,936 and 2,964 in two openings,
+  against 2,903); the setting it changes was back to normal afterwards, and
+  the saved best and `SOUND` choice were untouched.
 - The wheel turns in these tests were sent to the Pip-Boy over USB, not made
   by hand.
 
@@ -179,7 +184,8 @@ Not tested: firmware other than 2.04.
 
 ## Patch notes
 
-Current version: **1.7.1**: a new spoken last line, "War. War never
+Current version: **1.7.2**: loads in less memory (30 to 60 more blocks free
+while you play). 1.7.1 brought a new spoken last line, "War. War never
 changes.", with the second line of text timed to it. Every version's changes
 are in
 [PATCH_NOTES.md](PATCH_NOTES.md).

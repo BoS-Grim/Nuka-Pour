@@ -4,6 +4,15 @@ Newest first. To update, copy the files in [`sdcard/`](sdcard) (and, if you
 use them, [`optional-sounds/`](optional-sounds)) over the old ones on the
 Pip-Boy's SD card. Your saved best and `SOUND` choice are kept.
 
+## 1.7.2
+
+- Loads in less memory. While it loads the game, the launcher
+  (`USER/nukapour.js`) has Espruino store the game's code pretokenised
+  (keywords as single bytes, no spaces), then puts that setting back as it
+  was. 30 to 60 more memory blocks are free while you play; the game itself
+  is unchanged.
+- Only `USER/nukapour.js` and `APPINFO/nukapour.info` changed.
+
 ## 1.7.1
 
 - A new spoken last line (`WAR.wav`) for the super mutant's gravestone scene:
