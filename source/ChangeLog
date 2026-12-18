@@ -136,3 +136,7 @@ https://github.com/CodyTolene/pip-boy-3000-mk-v-apps/pull/
 1.7.1: New spoken last line (WAR.wav), made by BoS-Grim with ElevenLabs:
   "War. War never changes." The second line, WAR NEVER CHANGES, now comes up
   1.45 s after the voice starts (0.95 before) to match the new clip's pause.
+1.7.2: Loads in less memory. The launcher pretokenises the game while it
+  loads it (keywords stored as single bytes, no spaces), then puts the
+  setting back: 30 to 60 more blocks free while you play. Nothing else
+  changed.
