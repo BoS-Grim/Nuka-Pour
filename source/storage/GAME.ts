@@ -398,21 +398,38 @@
     if ((k + 140) * 33 > 13568 - P.audioGetFree()) return;
     const EE = E;
     const f = m.f || (m.f = EE.openFile(MIXES, 'r'));
+    // Everything the read needs is made before the room is let go (1.7.3):
+    // even a new name takes a block, and it would come out of the room,
+    // which is then one block too short and the piece comes back in pieces.
+    const at = 64 + (x[e * 2] + (m.i++ % n)) * 4620;
+    let c: string | Uint8Array | undefined;
     m.r = undefined;
-    f.seek(64 + (x[e * 2] + (m.i++ % n)) * 4620);
-    const c = f.read(4620);
+    f.seek(at);
+    c = f.read(4620);
+    // In pieces (1.7.3): the room let go was not found again. Tidy the memory
+    // (about 6 ms) and read once more, so one bad read does not leave the
+    // effects silent for the rest of the game.
+    if (c && !EE.getAddressOf(c, true)) {
+      c = undefined;
+      process.memory();
+      f.seek(at);
+      c = f.read(4620);
+    }
     m.d = d + 4096;
     m.w = b + (d + 1093) / 16331 - 0.02;
     if (once && m.i >= n) m.v = -1;
     // The chip took a step while it was read: 31 silent blocks less.
     if (pk(0x40026074) > n0) k -= 31;
-    if (k >= 0 && c && EE.getAddressOf(c, true)) {
+    // A piece in one piece is kept as the room even when it came too late to
+    // play (1.7.3), so the room is not lost.
+    if (c && EE.getAddressOf(c, true)) {
       m.r = c;
-      P.audioStartVar(new Uint8Array(EE.toArrayBuffer(c), (91 - k) * 20), {
-        overlap: true,
-        encoding: 'adpcm',
-        blockAlign: 20,
-      });
+      if (k >= 0)
+        P.audioStartVar(new Uint8Array(EE.toArrayBuffer(c), (91 - k) * 20), {
+          overlap: true,
+          encoding: 'adpcm',
+          blockAlign: 20,
+        });
     }
   }
 
@@ -506,8 +523,21 @@
     sQ = [];
     if (mxs.f) mxs.f.close();
     mxs.f = undefined;
-    // The room for the pieces, taken now while memory is in one piece.
-    mxs.r = sound === 3 ? new Uint8Array(4620) : undefined;
+    // The room for the pieces, taken while memory is in one piece. A room
+    // already in one piece is kept (1.7.3): taking a new one while the old
+    // was held needed a second unbroken 4620 bytes, which after a run (the
+    // gravestone scene's pictures) was often not there; the room came back
+    // in pieces, so did every piece read after it, and the effects stayed
+    // silent until the game was closed. Memory let go is only found again
+    // as one piece once it has been tidied, so tidy (a quick clean-up, not a
+    // defrag) before taking a new room.
+    const R = mxs.r;
+    if (sound !== 3) mxs.r = undefined;
+    else if (!R || !E.getAddressOf(R, true)) {
+      mxs.r = undefined;
+      process.memory();
+      mxs.r = new Uint8Array(4620);
+    }
     if (sound !== 1 && sound !== 3) return;
     try {
       Pip.audioStart(MUSIC, { repeat: true });
