@@ -140,3 +140,10 @@ https://github.com/CodyTolene/pip-boy-3000-mk-v-apps/pull/
   loads it (keywords stored as single bytes, no spaces), then puts the
   setting back: 30 to 60 more blocks free while you play. Nothing else
   changed.
+1.7.3: Fixed the effects going quiet after a run. With MUSIC + EFFECTS,
+  starting a new game after the gravestone scene played the music but no
+  effects until the game was closed. The game kept asking for a second
+  4620-byte room for the mixed sound while still holding the first, and
+  after a run memory was too broken up for that. It now keeps the room it
+  has, and if a piece of sound still comes back in pieces it tidies the
+  memory (about 6 ms) and reads it again.
