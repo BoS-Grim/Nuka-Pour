@@ -167,16 +167,25 @@ On a Pip-Boy 3000 Mk V with firmware 2.04 (Espruino 2v29.402):
   30 to 60 more blocks free than 1.7.1 (2,936 and 2,964 in two openings,
   against 2,903); the setting it changes was back to normal afterwards, and
   the saved best and `SOUND` choice were untouched.
+- 1.7.3: the cause and the fix were checked on the Pip-Boy with test copies
+  of 1.7.2 and 1.7.3. With every other unbroken piece of memory held, the
+  caps payout (8 pieces of sound) reached the speaker 0 times out of 8 in
+  1.7.2 and 8 out of 8 in 1.7.3. After a run ended by the gravestone scene
+  and a new game started, with about 1,400 blocks held as a stand-in for
+  other apps, 1.7.2 played 7 of the 8 pieces and 1.7.3 all 8. No errors, and
+  memory was back after `EXIT`.
 - The wheel turns in these tests were sent to the Pip-Boy over USB, not made
   by hand.
 
 In a simulator: about 287,000 checks over whole shifts and runs (every shift's
 changes, short glasses, fading lines, super mutants, strikes, pause, saving
 the best, exit, and closing by sleep, the power button or the mode dial), 57
-checks of the sound sequence, and 120 checks of the `MUSIC + EFFECTS` mixer:
+checks of the sound sequence, and 129 checks of the `MUSIC + EFFECTS` mixer:
 every piece lands within 16 samples of where it belongs, late pieces are
 skipped rather than played late, the music is never pushed back, and every
-effect plays, loops and fades as it should through whole shifts. The new pour
+effect plays, loops and fades as it should through whole shifts, a read that
+comes back in pieces is read again after a tidy, and the mixer keeps its
+memory when the music restarts (1.7.3). The new pour
 drawing was compared with the old one frame by frame over 480 frames: the
 same pixels.
 
@@ -184,10 +193,10 @@ Not tested: firmware other than 2.04.
 
 ## Patch notes
 
-Current version: **1.7.2**: loads in less memory (30 to 60 more blocks free
-while you play). 1.7.1 brought a new spoken last line, "War. War never
-changes.", with the second line of text timed to it. Every version's changes
-are in
+Current version: **1.7.3**: fixes the effects going quiet with
+`MUSIC + EFFECTS` when you start a new game after a run (only the music
+played). 1.7.2 loads in less memory (30 to 60 more blocks free while you
+play). Every version's changes are in
 [PATCH_NOTES.md](PATCH_NOTES.md).
 
 ## Source

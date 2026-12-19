@@ -4,6 +4,23 @@ Newest first. To update, copy the files in [`sdcard/`](sdcard) (and, if you
 use them, [`optional-sounds/`](optional-sounds)) over the old ones on the
 Pip-Boy's SD card. Your saved best and `SOUND` choice are kept.
 
+## 1.7.3
+
+- Fixed: with `SOUND: MUSIC + EFFECTS`, starting a new game after a run
+  played the music but none of the effects, until the game was closed.
+- The cause: the sound mixer needs one unbroken 4,620-byte piece of memory
+  for each piece of sound it reads. When the music restarted at the title,
+  the game asked for a second such piece while still holding the first, and
+  after a run (the gravestone scene's pictures) memory was too broken up for
+  that. Once that happened every later read came back in pieces, and the
+  firmware can't mix those.
+- Now the game keeps the piece it already has. If a read still comes back in
+  pieces, it tidies the memory (about 6 ms, a quick clean-up, not a defrag)
+  and reads it again. It also keeps its piece when a bit of sound arrives too
+  late to play, and it sets up everything a read needs before letting the
+  piece go, so nothing else takes part of it.
+- Only `USER/NUKA_POUR/GAME.min.js` and `APPINFO/nukapour.info` changed.
+
 ## 1.7.2
 
 - Loads in less memory. While it loads the game, the launcher
